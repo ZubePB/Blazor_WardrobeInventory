@@ -1,0 +1,121 @@
+﻿@page "/setsEdit/{id}";
+@using WardrobeInventory.Models;
+@inject HttpClient _client;
+@inject IJSRuntime _jsrt;
+@inject NavigationManager _nm;
+
+<h3>Edit Set</h3>
+
+<div>
+    @if (Set != null)
+    {
+        <form @onsubmit="@Save">
+            <dl class="row" style="max-width: 50%">
+                <dt class="col-sm-2 mb-2">Name:</dt>
+                <dd class="col-sm-10 mb-2">
+                    <input type="text" min="3" max="30" @bind="@Set.Name" />
+                </dd>
+                <dt class="col-sm-2 mb-2">Upper Cloth:</dt>
+                <dd class="col-sm-10 mb-2">
+                    <select @bind="@Set.UpperClothId">
+                        @foreach (Cloth c in UpperClothes!)
+                        {
+                            @if (c.Id == Set.UpperClothId)
+                            {
+                                <option selected="selected" value="@c.Id" class="set-cloth-option">@c.Name <img src="@c.Img" style="max-width: 16px" /></option>
+                            }
+                            else
+                            {
+                                <option value="@c.Id" class="set-cloth-option">@c.Name <img src="@c.Img" style="max-width: 16px" /></option>
+                            }
+                        }
+                    </select>
+                </dd>
+                <dt class="col-sm-2 mb-2">Lower Cloth:</dt>
+                <dd class="col-sm-10 mb-2">
+                    <select @bind="@Set.LowerClothId">
+                        @foreach (Cloth c in LowerClothes!)
+                        {
+                            @if (c.Id == Set.LowerClothId)
+                            {
+                                <option selected="selected" value="@c.Id" class="set-cloth-option">@c.Name <img src="@c.Img" style="max-width: 16px" /></option>
+                            }
+                            else
+                            {
+                                <option value="@c.Id" class="set-cloth-option">@c.Name <img src="@c.Img" style="max-width: 16px" /></option>
+                            }
+                        }
+                    </select>
+                </dd>
+                <dt class="col-sm-2 mb-2">Shoes:</dt>
+                <dd class="col-sm-10 mb-2">
+                    <select @bind="@Set.Shoes">
+                        @foreach (Cloth c in Shoes!)
+                        {
+                            @if (c.Id == Set.ShoesId)
+                            {
+                                <option selected="selected" value="@c.Id" class="set-cloth-option">@c.Name <img src="@c.Img" style="max-width: 16px" /></option>
+                            }
+                            else
+                            {
+                                <option value="@c.Id" class="set-cloth-option">@c.Name <img src="@c.Img" style="max-width: 16px" /></option>
+                            }
+                        }
+                    </select>
+                </dd>
+                <dt class="col-sm-2"></dt>
+                <dd class="col-sm-10">
+                    <button type="button" class="btn btn-primary" @onclick="@Save">Save</button>
+                    <button type="button" class="btn btn-warning" @onclick="@Cancel">Cancel</button>
+                </dd>
+            </dl>
+        </form>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Id { get; set; }
+    private Set? Set = new();
+    private List<Cloth>? UpperClothes = [];
+    private List<Cloth>? LowerClothes = [];
+    private List<Cloth>? Shoes = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        HttpResponseMessage? rm = await _client.GetAsync($"api/set/get/{Id}");
+        rm.EnsureSuccessStatusCode();
+        Set = await rm.Content.ReadFromJsonAsync<Set>();
+        if(Set == null || Set.Id == 0)
+        {
+            await _jsrt.InvokeVoidAsync("alert", "Set Not Found");
+            _nm.NavigateTo("/sets");
+        }
+
+        rm = await _client.GetAsync("api/cloth/GetByBodyPart/1");
+        rm.EnsureSuccessStatusCode();
+        UpperClothes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+
+        rm = await _client.GetAsync("api/cloth/GetByBodyPart/2");
+        rm.EnsureSuccessStatusCode();
+        Shoes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+
+        rm = await _client.GetAsync("api/cloth/GetByBodyPart/3");
+        rm.EnsureSuccessStatusCode();
+        Shoes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+    }
+
+    protected async Task Save()
+    {
+        HttpResponseMessage? rm = await _client.PostAsJsonAsync($"api/sets/update/{Id}", Set);
+        Set? set = await rm.Content.ReadFromJsonAsync<Set>();
+        if (set != null)
+        {
+            await _jsrt.InvokeVoidAsync("alert", "Set Added Sucessfully.");
+            _nm.NavigateTo("sets");
+        }
+        else await _jsrt.InvokeVoidAsync("alert", "Impossible to add new set. Are you sure all field are filled?");
+    }
+
+    protected void Cancel() => _nm.NavigateTo("/sets");
+}

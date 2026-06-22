@@ -1,0 +1,54 @@
+﻿@page "/clothes";
+@using WardrobeInventory.Models;
+@inject HttpClient _client;
+
+<h1>Cloth List</h1>
+
+<div>
+    <div id="add-div" class="mb-3">
+        <a class="btn btn-info" href="/clothAdd">Add New Cloth</a>
+    </div>
+
+    @if (Clothes != null)
+    {
+        <table class="table table-bordered table-dark table-striped-columns">
+            <thead class="bg-secondary">
+                <tr>
+                    <th width="3%">#</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Image</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach(Cloth c in Clothes)
+                {
+                    <tr>
+                        <td class="bg-dark text-light">@c.Id</td>
+                        <td class="bg-dark text-light">@c.Name</td>
+                        <td class="bg-dark text-light">@c.Category!.Name</td>
+                        <td class="bg-dark text-light">
+                            <img src="@c.Img" class="index-img" />
+                        </td>
+                        <td width="12%" class="text-center">
+                            <a class="btn btn-success me-2 mt-2" href="/clothesEdit/@c.Id">Edit</a>
+                            <a class="btn btn-danger mt-2" her="/clothesDelete/@c.Id">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code{
+    private List<Cloth>? Clothes = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        HttpResponseMessage? rm = await _client.GetAsync("/api/cloth");
+        //rm.EnsureSuccessStatusCode();
+        Clothes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+    }
+}

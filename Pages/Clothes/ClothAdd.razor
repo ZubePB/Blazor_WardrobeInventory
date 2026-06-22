@@ -1,0 +1,80 @@
+﻿@page "/clothAdd";
+@using WardrobeInventory.Models;
+@inject HttpClient _client;
+@inject IJSRuntime _jsrt;
+@inject NavigationManager _nm;
+
+<h3>Add New Cloth</h3>
+<div>
+    <form @onsubmit="@Save">
+        <dl class="row" style="max-width: 50%">
+            <dt class="col-sm-2 mb-2">Name:</dt>
+            <dd class="col-sm-10 mb-2">
+                <input type="text" @bind="@Cloth.Name" placeholder="new cloth" />
+            </dd>
+            <dt class="col-sm-2 mb-2">Category:</dt>
+            <dd class="col-sm-10 mb-2">
+                <select @bind="@Cloth.CategoryId">
+                    <option selected value="0">Select a Category</option>
+                    @if (Categories != null)
+                        foreach (Category c in Categories)
+                        {
+                            <option value="@c.Id">@c.Name</option>
+                        }
+                </select>
+            </dd>
+            <dt class="col-sm-2 mb-2">Image:</dt>
+            <dd class="col-sm-2 mb-2">
+                <InputFile type="file" onchange="LoadFile" />
+            </dd>
+            <dt class="col-sm-2"></dt>
+            <dd class="col-sm-10">
+                <button type="submit" class="btn btn-primary" value="Save" >Save</button>
+                <button type="button" class="btn btn-warning" value="Cancel" @onclick="@Cancel">Cancel</button>
+            </dd>
+        </dl>
+    </form>
+</div>
+
+@code {
+    private Cloth Cloth = new();
+    private List<Category>? Categories = [];
+    private IBrowserFile? BrowserFile { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        HttpResponseMessage? rm = await _client.GetAsync("api/category");
+        rm.EnsureSuccessStatusCode();
+        Categories = await rm.Content.ReadFromJsonAsync<List<Category>>();
+    }
+
+    protected void LoadFile(InputFileChangeEventArgs e)
+    {
+        BrowserFile = e.GetMultipleFiles(1)[0];
+    }
+
+    protected async Task Save()
+    {
+        HttpResponseMessage? rm = await _client.PostAsJsonAsync("api/category/create", Cloth);
+        Cloth? cloth = await rm.Content.ReadFromJsonAsync<Cloth>();
+        if (cloth != null && cloth.Id != 0)
+        {
+            ClothImageFile file = new(cloth, BrowserFile);
+            HttpResponseMessage imgRes = await _client.PostAsJsonAsync("api/cloth/UploadImage", file);
+            imgRes.EnsureSuccessStatusCode();
+            if (await imgRes.Content.ReadFromJsonAsync<bool>())
+            {
+                await _jsrt.InvokeVoidAsync("alert", "Cloth Added Successfully");
+                _nm.NavigateTo("/clothes");
+            }
+            else
+            {
+                await _jsrt.InvokeVoidAsync("alert", "Image could note be added");
+                _nm.NavigateTo("/clothes");
+            }
+        }
+        else await _jsrt.InvokeVoidAsync("alert", "Impossible to add new cloth. Are you sure all field are filled?");
+    }
+
+    protected void Cancel() => _nm.NavigateTo("/clothes");
+}

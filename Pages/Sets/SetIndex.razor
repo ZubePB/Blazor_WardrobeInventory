@@ -1,0 +1,65 @@
+﻿@page "/sets";
+@using WardrobeInventory.Models;
+@inject HttpClient _client;
+@inject IJSRuntime _jsrt;
+
+<h1>Sets</h1>
+
+<div>
+    <div id="add-div">
+        <a class="btn btn-info" href="/setsAdd">Add New Set</a>
+    </div>
+    <div>
+        @if(Sets != null)
+        {
+            <table class="table table-bordered table-dark table-striped-columns">
+                <thead class="bg-secondary">
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Upper Cloth</th>
+                        <th>Lower Cloth</th>
+                        <th>Shoes</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach(Set s in Sets)
+                    {
+                        <tr>
+                            <td class="bg-dark text-light">@s.Id</td>
+                            <td class="bg-dark text-light">@s.Name</td>
+                            <td class="bg-dark text-light">
+                                <img src="@s.UpperCloth!.Img" class="index-img" />
+                            </td><td class="bg-dark text-light">
+                                <img src="@s.LowerCloth!.Img" class="index-img" />
+                            </td>
+                            <td class="bg-dark text-light">
+                                <img src="@s.Shoes!.Img" class="index-img" />
+                            </td>
+                            <td>
+                                <a class="btn btn-success" href="/setsEdit/@s.Id">Edit</a>
+                                <a class="btn btn-danger" href="/setsDelete/@s.Id">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@code{
+    private List<Set>? Sets = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        HttpResponseMessage? rm = await _client.GetAsync("/api/set");
+        rm.EnsureSuccessStatusCode();
+        Sets = await rm.Content.ReadFromJsonAsync<List<Set>>();
+        if(Sets == null)
+        {
+            await _jsrt.InvokeVoidAsync("alert", "Cannot find an sets");
+        }
+    }
+}

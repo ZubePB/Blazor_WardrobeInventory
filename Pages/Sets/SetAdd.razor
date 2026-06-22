@@ -1,0 +1,46 @@
+﻿@page "/setsAdd";
+@using WardrobeInventory.Models;
+@inject HttpClient _client;
+@inject IJSRuntime _jsrt;
+@inject NavigationManager _nm;
+
+<h3>Add New Set</h3>
+<div>
+    <form @onsubmit="@Save"></form>
+</div>
+
+@code{
+    private Set Set = new();
+    private List<Cloth>? UpperClothes = [];
+    private List<Cloth>? LowerClothes = [];
+    private List<Cloth>? Shoes = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        HttpResponseMessage? rm = await _client.GetAsync("api/cloth/GetByBodyPart/1");
+        rm.EnsureSuccessStatusCode();
+        UpperClothes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+
+        rm = await _client.GetAsync("api/cloth/GetByBodyPart/2");
+        rm.EnsureSuccessStatusCode();
+        Shoes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+
+        rm = await _client.GetAsync("api/cloth/GetByBodyPart/3");
+        rm.EnsureSuccessStatusCode();
+        Shoes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+    }
+
+    protected async Task Save()
+    {
+        HttpResponseMessage? rm = await _client.PostAsJsonAsync("api/sets/create", Set);
+        Set? set = await rm.Content.ReadFromJsonAsync<Set>();
+        if (set != null)
+        {
+            await _jsrt.InvokeVoidAsync("alert", "Set Added Sucessfully.");
+            _nm.NavigateTo("sets");
+        }
+        else await _jsrt.InvokeVoidAsync("alert", "Impossible to add new set. Are you sure all field are filled?");
+    }
+
+    protected void Cancel() => _nm.NavigateTo("sets");
+}
