@@ -6,38 +6,151 @@
 
 <h3>Add New Set</h3>
 <div>
-    <form @onsubmit="@Save"></form>
+    <form @onsubmit="@Save">
+        <dl class="row" style="max-width: 50%;">
+            <dt class="col-sm-2 mb-2 mt-4">Upper Cloth:</dt>
+            <dd class="col-sm-10">
+                <select required @onchange="LoadUpper" class="mt-4 me-4" style=" width: 27.5%;">
+                    <option value="" selected>Select Upper Cloth</option>
+                    @if (UpperClothes != null)
+                    {
+                        @foreach (Cloth c in UpperClothes)
+                        {
+                            <option value="@c.Id" >@c.Name</option>
+                        }
+                    }
+                </select>
+                @if (Set.UpperCloth != null)
+                {
+                    <img src="@Set.UpperCloth.Img" class="index-img" style="position: absolute;" />
+                }
+            </dd>
+
+            <dt class="col-sm-2 mb-2 mt-5">Lower Cloth:</dt>
+            <dd class="col-sm-10 mt-4">
+                <select required @onchange="LoadLower" class="mt-4 me-4" style=" width: 27.5%;">
+                    <option value="" selected>Select Lower Cloth</option>
+                    @if (LowerClothes != null)
+                    {
+                        @foreach (Cloth c in LowerClothes)
+                        {
+                            <option value="@c.Id">@c.Name</option>
+                        }
+                    }
+                </select>
+                @if (Set.LowerCloth != null)
+                {
+                    <img src="@Set.LowerCloth.Img" class="index-img" style="position: absolute;" />
+                }
+            </dd>
+
+            <dt class="col-sm-2 mb-2 mt-5">Shoes:</dt>
+            <dd class="col-sm-10 mt-4">
+                <select required @onchange="LoadShoes" class="mt-4 me-4" style=" width: 27.5%;">
+                    <option value="" selected>Select Shoes      </option>
+                    @if (Shoes != null)
+                    {
+                        @foreach (Cloth c in Shoes)
+                        {
+                            <option value="@c.Id">@c.Name</option>
+                        }
+                    }
+                </select>
+                @if (Set.Shoes != null)
+                {
+                    <img src="@Set.Shoes.Img" class="index-img" style="position: absolute;" />
+                }
+            </dd>
+
+            <dt class="col-sm-2 mt-4"></dt>
+            <dd class="col-sm-10 mt-4">
+                <button type="submit" value="Save" class="btn btn-primary">Save</button>
+                <button type="button" value="Cancel" @onclick="@Cancel">Cancel</button>
+            </dd>
+        </dl>
+    </form>
 </div>
 
-@code{
+@code {
     private Set Set = new();
     private List<Cloth>? UpperClothes = [];
     private List<Cloth>? LowerClothes = [];
     private List<Cloth>? Shoes = [];
+    private string? UpperImg { get; set; }
+    private string? LowerImg { get; set; }
+    private string? ShoesImg { get; set; }
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        HttpResponseMessage? rm = await _client.GetAsync("api/cloth/GetByBodyPart/1");
+        HttpResponseMessage? rm = _client.GetAsync("api/cloth/GetByBodyPart/1").Result;
         rm.EnsureSuccessStatusCode();
-        UpperClothes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+        UpperClothes = rm.Content.ReadFromJsonAsync<List<Cloth>>().Result;
 
-        rm = await _client.GetAsync("api/cloth/GetByBodyPart/2");
+        rm = _client.GetAsync("api/cloth/GetByBodyPart/2").Result;
         rm.EnsureSuccessStatusCode();
-        Shoes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+        LowerClothes = rm.Content.ReadFromJsonAsync<List<Cloth>>().Result;
 
-        rm = await _client.GetAsync("api/cloth/GetByBodyPart/3");
+        rm = _client.GetAsync("api/cloth/GetByBodyPart/3").Result;
         rm.EnsureSuccessStatusCode();
-        Shoes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+        Shoes = rm.Content.ReadFromJsonAsync<List<Cloth>>().Result;
+    }
+
+    protected async Task LoadUpper(ChangeEventArgs e)
+    {
+        int id;
+        if (int.TryParse($"{e.Value}", out id))
+        {
+            Set.UpperCloth = UpperClothes!.FirstOrDefault(x => x.Id == id);
+            if (Set.UpperCloth != null)
+            {
+                Set.UpperClothId = id;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        else{ Set.UpperCloth = new(); }
+    }
+
+    protected async Task LoadLower(ChangeEventArgs e)
+    {
+        int id;
+        if (int.TryParse($"{e.Value}", out id))
+        {
+            Set.LowerCloth = LowerClothes!.FirstOrDefault(x => x.Id == id);
+            if (Set.LowerCloth != null)
+            {
+                Set.LowerClothId = id;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        else { Set.LowerCloth = new(); }
+    }
+    protected async Task LoadShoes(ChangeEventArgs e)
+    {
+        int id;
+        if (int.TryParse($"{e.Value}", out id))
+        {
+            Set.Shoes = Shoes!.FirstOrDefault(x => x.Id == id);
+            if (Set.Shoes != null)
+            {
+                Set.ShoesId = id;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        else { Set.Shoes = new(); }
     }
 
     protected async Task Save()
     {
-        HttpResponseMessage? rm = await _client.PostAsJsonAsync("api/sets/create", Set);
-        Set? set = await rm.Content.ReadFromJsonAsync<Set>();
-        if (set != null)
+        if (Set.UpperCloth != null && Set.LowerCloth != null && Set.Shoes != null)
         {
-            await _jsrt.InvokeVoidAsync("alert", "Set Added Sucessfully.");
-            _nm.NavigateTo("sets");
+            HttpResponseMessage? rm = await _client.PostAsJsonAsync("api/set/create", Set);
+            Set? set = await rm.Content.ReadFromJsonAsync<Set>();
+            if (set != null)
+            {
+                await _jsrt.InvokeVoidAsync("alert", "Set Added Sucessfully.");
+                _nm.NavigateTo("sets");
+            }
+            else await _jsrt.InvokeVoidAsync("alert", "Impossible to add new set. Are you sure all field are filled?");
         }
         else await _jsrt.InvokeVoidAsync("alert", "Impossible to add new set. Are you sure all field are filled?");
     }

@@ -7,94 +7,130 @@
 <h3>Edit Cloth</h3>
 
 <div>
-        <form @onsubmit="@Save">
-            <dl class="row" style="max-width: 50%">
-                <dt class="col-sm-2 mb-2">Name:</dt>
-                <dd class="col-sm-10 mb-2">
-                    <input type="text" min="3" max="30" @bind="@Cloth.Name" />
-                </dd>
-                <dt class="col-sm-2 mb-2">Category:</dt>
-                <dd class="col-sm-10 mb-2">
-                    <select @bind="@Cloth.CategoryId">
-                        @foreach (Category c in Categories!)
+    <form @onsubmit="@Save">
+        <dl class="row" style="max-width: 50%">
+            <dt class="col-sm-2 mb-2">Name:</dt>
+            <dd class="col-sm-10 mb-2">
+                <input type="text" min="3" max="30" @bind="@Cloth.Name" />
+            </dd>
+            <dt class="col-sm-2 mb-4">Category:</dt>
+            <dd class="col-sm-10 mb-2">
+                <select @bind="@Cloth.CategoryId">
+                    @foreach (Category c in Categories!)
+                    {
+                        if (c.Id == Cloth.CategoryId)
                         {
-                            if (c.Id == Cloth.CategoryId)
-                            {
-                                <option selected="selected" value="@c.Id">@c.Name</option>
-                            }
-                            else
-                            {
-                                <option value="@c.Id">@c.Name</option>
-                            }
+                            <option selected="selected" value="@c.Id">@c.Name</option>
                         }
-                    </select>
-                </dd>
-                <dt class="col-sm-2 mb-2">Image:</dt>
-                <dd class="col-sm-10 mb-2">
-                    <InputFile type="file" OnChange="LoadFile" ></InputFile>
-                </dd>
-                <dt class="col-sm-2"></dt>
-                <dd class="col-sm-10">
-                    <button type="submit" class="btn btn-primary" value="Save">Save</button>
-                    <button type="button" class="btn btn-warning" value="Cancel" @onclick="@Cancel">Cancel</button>
-                </dd>
-            </dl>
-        </form>
-    
+                        else
+                        {
+                            <option value="@c.Id">@c.Name</option>
+                        }
+                    }
+                </select>
+            </dd>
+            <dt class="col-sm-2 mb-2 pt-3">Image:</dt>
+            <dd class="col-sm-10 d-inline mb-2">
+                <InputFile type="file" OnChange="LoadFile" class="me-3" accept=".jpg,.png"></InputFile> |
+                <label for="@Cloth.Img" class="ms-3">Current image:</label>
+                <img src="@Cloth.Img" class="index-img" />
+            </dd>
+            <dt class="col-sm-2"></dt>
+            <dd class="col-sm-10">
+                <button type="submit" class="btn btn-primary" value="Save">Save</button>
+                <button type="button" class="btn btn-warning" value="Cancel" @onclick="@Cancel">Cancel</button>
+            </dd>
+        </dl>
+    </form>
+
 </div>
+
 @code {
     [Parameter]
     public string? Id { get; set; }
 
-    private Cloth? Cloth = new();
+    private Cloth Cloth = new();
     private List<Category>? Categories = [];
     private IBrowserFile? BrowserFile { get; set; }
+    private ClothImageFile? ImgFile { get; set; }
+    private Guid InputFileId = Guid.NewGuid();
+    private string? FileExt { get; set; }
+    private string? UploadedImg { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         HttpResponseMessage? rm = await _client.GetAsync($"api/cloth/get/{Id}");
         rm.EnsureSuccessStatusCode();
-        Cloth = await rm.Content.ReadFromJsonAsync<Cloth>();
-        //Cloth = await _client.GetFromJsonAsync<Cloth>($"api/cloth/get*{Id}");
+        if (rm.StatusCode == System.Net.HttpStatusCode.OK) Cloth = await rm.Content.ReadFromJsonAsync<Cloth>();
 
-        if (Cloth == null || Cloth.Id == 0)
-        {
-            await _jsrt.InvokeVoidAsync("alert", "Cloth was not found");
-            _nm.NavigateTo("clothes");
-        }
+        if (Cloth == null || Cloth.Id == 0) _nm.NavigateTo("/clothes");
 
         rm = await _client.GetAsync("api/category");
         rm.EnsureSuccessStatusCode();
         Categories = await rm.Content.ReadFromJsonAsync<List<Category>>();
     }
 
-    private void LoadFile(InputFileChangeEventArgs e)
+    protected async void LoadFile(InputFileChangeEventArgs e)
     {
-        BrowserFile = e.GetMultipleFiles(1)[0];
+        if (e.File.Size < 200000)
+        {
+            BrowserFile = e.File;
+            FileExt = BrowserFile.Name.Substring(BrowserFile.Name.LastIndexOf('.') + 1, BrowserFile.Name.Length - BrowserFile.Name.LastIndexOf('.') - 1);
+            IBrowserFile file = BrowserFile;
+            byte[] imgBytes = new byte[file.Size];
+            await using (MemoryStream ms = new(imgBytes))
+            {
+                await file.OpenReadStream().CopyToAsync(ms);
+                UploadedImg = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        else
+        {
+            InputFileId = Guid.NewGuid();
+            FileExt = string.Empty;
+        }
     }
 
     protected async Task Save()
     {
-        HttpResponseMessage? rm = await _client.PutAsJsonAsync($"api/category/update/{Id}", Cloth);
-        Cloth? cloth = await rm.Content.ReadFromJsonAsync<Cloth>();
-        if (cloth != null && cloth.Id != 0)
+        HttpResponseMessage? rm = await _client.GetAsync($"api/category/get/{Cloth.CategoryId}");
+        Category? category = await rm.Content.ReadFromJsonAsync<Category>();
+
+        if (BrowserFile != null) Cloth.Img = $"img/test/{category!.Name}/{Cloth.Name}.{FileExt}";
+
+        rm = await _client.PutAsJsonAsync($"api/cloth/update/{Id}", Cloth);
+        bool updated = await rm.Content.ReadFromJsonAsync<bool>();
+
+        if (updated)
         {
-            ClothImageFile file = new("", []);
-            HttpResponseMessage imgRes = await _client.PostAsJsonAsync("api/cloth/UploadImage", file);
-            imgRes.EnsureSuccessStatusCode();
-            if (await imgRes.Content.ReadFromJsonAsync<bool>())
+            if (BrowserFile != null)
             {
-                await _jsrt.InvokeVoidAsync("alert", "Cloth Added Successfully");
-                _nm.NavigateTo("/clothes");
+                if (BrowserFile != null)
+                {
+                    try
+                    {
+                        using (MemoryStream memoryStream = new MemoryStream())
+                        {
+                            await BrowserFile!.OpenReadStream(100000).CopyToAsync(memoryStream);
+                            var smallFileByteArray = memoryStream.ToArray();
+
+                            ImgFile = new($"{Directory.GetCurrentDirectory()}/wwwroot/{Cloth.Img}", smallFileByteArray);
+                            HttpResponseMessage? trm = await _client.PostAsJsonAsync("api/cloth/upload", ImgFile);
+                        }
+                    }
+                    catch
+                    {
+                        await _jsrt.InvokeVoidAsync("alert", "Cloth Updated Successfully but Image could note be uploaded");
+                        _nm.NavigateTo("/clothes");
+                    }
+                }
             }
-            else
-            {
-                await _jsrt.InvokeVoidAsync("alert", "Image could note be added");
-                _nm.NavigateTo("/clothes");
-            }
+            await _jsrt.InvokeVoidAsync("alert", "Cloth Updated Successfully");
+            _nm.NavigateTo("/clothes");
         }
         else await _jsrt.InvokeVoidAsync("alert", "Impossible to add new cloth. Are you sure all field are filled?");
     }
 
-    protected void Cancel() => _nm.NavigateTo("clothes");
+    protected void Cancel() => _nm.NavigateTo("/clothes");
 }

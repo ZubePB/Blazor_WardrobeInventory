@@ -18,6 +18,9 @@ public class SetRepository : IRepository<Set>
 
     public async Task<Set> CreateAsync(Set set)
     {
+        set.UpperCloth = null;
+        set.LowerCloth = null;
+        set.Shoes = null;
         EntityEntry<Set> entry = await _context.Sets.AddAsync(set);
         await _context.SaveChangesAsync();
         return entry.Entity;
