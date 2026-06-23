@@ -4,9 +4,11 @@ namespace WardrobeInventory.Models;
 
 public class ClothImageFile
 {
-    public Cloth? Cloth { get; set; }
+    public int Id { get; set; }
 
-    public IBrowserFile? File { get; set; }
+    public string? Path { get; set; }
 
-    public ClothImageFile(Cloth? cloth, IBrowserFile? file) { Cloth = cloth; File = file; }
+    public byte[]? Bytes { get; set; }
+
+    public ClothImageFile(string? path, byte[]? bytes) { Path = path; Bytes = bytes; }
 }

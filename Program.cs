@@ -49,4 +49,6 @@ app.MapControllerRoute(
     name: "default",
     pattern: "api/{controller=Cloth}/{action=GetAll}/{id?}");
 
+app.UseHttpMethodOverride();
+
 app.Run();

@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.JavaScript;
 using WardrobeInventory.Models;
 using WardrobeInventory.Services;
 
@@ -26,20 +28,12 @@ public class ClothController : Controller
     public async Task<bool> Delete(int id) => await _service.DeleteAsync(id);
 
     [HttpPost]
-    public async Task<bool> UploadImage([FromBody] ClothImageFile file)
+    public async Task<bool> Upload([FromBody] ClothImageFile? file)
     {
-        if (file.Cloth != null && file.File != null)
+        if (file != null)
         {
-            await using (FileStream fs = new($"{Directory.GetCurrentDirectory()}/wwwroot/img/test/{file.Cloth.Category!.Name}/{file.Cloth.Name}.jpg", FileMode.Create))
-            {
-                try
-                {
-                    var fileCreation = file.File.OpenReadStream().CopyToAsync(fs);
-                    
-                    return fileCreation.IsCompletedSuccessfully;
-                }
-                catch { return false; }
-            }
+            await System.IO.File.WriteAllBytesAsync(file.Path!, file.Bytes!);
+            return true;
         }
         return false;
     }

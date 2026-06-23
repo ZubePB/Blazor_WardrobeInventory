@@ -16,7 +16,7 @@ public class WardrobeContext : DbContext
 
     public WardrobeContext(DbContextOptions<WardrobeContext> options) : base(options)
     {
-        try { Database.EnsureDeleted(); } catch { }
+        //try { Database.EnsureDeleted(); } catch { }
         Database.EnsureCreated();
     }
 

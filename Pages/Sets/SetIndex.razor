@@ -54,7 +54,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        HttpResponseMessage? rm = await _client.GetAsync("/api/set");
+        HttpResponseMessage? rm = await _client.GetAsync("api/set");
         rm.EnsureSuccessStatusCode();
         Sets = await rm.Content.ReadFromJsonAsync<List<Set>>();
         if(Sets == null)

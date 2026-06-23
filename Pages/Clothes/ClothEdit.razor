@@ -7,20 +7,18 @@
 <h3>Edit Cloth</h3>
 
 <div>
-    @if (Cloth != null)
-    {
         <form @onsubmit="@Save">
             <dl class="row" style="max-width: 50%">
-            <dt class="col-sm-2 mb-2">Name:</dt>
-            <dd class="col-sm-10 mb-2">
-                <input type="text" min="3" max="30" @bind="@Cloth.Name" />
-            </dd>
-            <dt class="col-sm-2 mb-2">Category:</dt>
-            <dd class="col-sm-10 mb-2">
-                <select @bind="@Cloth.CategoryId">
-                        @foreach(Category c in Categories!)
+                <dt class="col-sm-2 mb-2">Name:</dt>
+                <dd class="col-sm-10 mb-2">
+                    <input type="text" min="3" max="30" @bind="@Cloth.Name" />
+                </dd>
+                <dt class="col-sm-2 mb-2">Category:</dt>
+                <dd class="col-sm-10 mb-2">
+                    <select @bind="@Cloth.CategoryId">
+                        @foreach (Category c in Categories!)
                         {
-                            if(c.Id == Cloth.CategoryId)
+                            if (c.Id == Cloth.CategoryId)
                             {
                                 <option selected="selected" value="@c.Id">@c.Name</option>
                             }
@@ -30,21 +28,21 @@
                             }
                         }
                     </select>
-            </dd>
-            <dt class="col-sm-2 mb-2">Image:</dt>
-            <dd class="col-sm-10 mb-2">
-                <InputFile type="file" OnChange="LoadFile"></InputFile>
-            </dd>
-            <dt class="col-sm-2"></dt>
-            <dd class="col-sm-10">
-                <button type="submit" class="btn btn-primary">Save</button>
-                <button type="button" class="btn btn-warning" @onclick="@Cancel">Cancel</button>
-            </dd>
-        </dl>
+                </dd>
+                <dt class="col-sm-2 mb-2">Image:</dt>
+                <dd class="col-sm-10 mb-2">
+                    <InputFile type="file" OnChange="LoadFile" ></InputFile>
+                </dd>
+                <dt class="col-sm-2"></dt>
+                <dd class="col-sm-10">
+                    <button type="submit" class="btn btn-primary" value="Save">Save</button>
+                    <button type="button" class="btn btn-warning" value="Cancel" @onclick="@Cancel">Cancel</button>
+                </dd>
+            </dl>
         </form>
-    }
+    
 </div>
-@code{
+@code {
     [Parameter]
     public string? Id { get; set; }
 
@@ -54,17 +52,18 @@
 
     protected override async Task OnInitializedAsync()
     {
-        HttpResponseMessage? rm = await _client.GetAsync($"api/clothes/get/{Id}");
+        HttpResponseMessage? rm = await _client.GetAsync($"api/cloth/get/{Id}");
         rm.EnsureSuccessStatusCode();
         Cloth = await rm.Content.ReadFromJsonAsync<Cloth>();
+        //Cloth = await _client.GetFromJsonAsync<Cloth>($"api/cloth/get*{Id}");
 
-        if(Cloth == null || Cloth.Id == 0)
+        if (Cloth == null || Cloth.Id == 0)
         {
             await _jsrt.InvokeVoidAsync("alert", "Cloth was not found");
             _nm.NavigateTo("clothes");
         }
 
-        rm = await _client.GetAsync("api/categories");
+        rm = await _client.GetAsync("api/category");
         rm.EnsureSuccessStatusCode();
         Categories = await rm.Content.ReadFromJsonAsync<List<Category>>();
     }
@@ -80,7 +79,7 @@
         Cloth? cloth = await rm.Content.ReadFromJsonAsync<Cloth>();
         if (cloth != null && cloth.Id != 0)
         {
-            ClothImageFile file = new(cloth, BrowserFile);
+            ClothImageFile file = new("", []);
             HttpResponseMessage imgRes = await _client.PostAsJsonAsync("api/cloth/UploadImage", file);
             imgRes.EnsureSuccessStatusCode();
             if (await imgRes.Content.ReadFromJsonAsync<bool>())
@@ -97,5 +96,5 @@
         else await _jsrt.InvokeVoidAsync("alert", "Impossible to add new cloth. Are you sure all field are filled?");
     }
 
-    protected void Cancel() => _nm.NavigateTo("/clothes");
+    protected void Cancel() => _nm.NavigateTo("clothes");
 }

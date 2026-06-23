@@ -16,7 +16,7 @@ public class CategoryRepository : IRepository<Category>
         List<Category> cats = await _context.Categories.IgnoreAutoIncludes().ToListAsync();
         return cats;
     }
-    public async Task<Category?> GetAsync(int id) => await _context.Categories.Include(x => x.Clothes).IgnoreAutoIncludes().FirstOrDefaultAsync(x => x.Id == id);
+    public async Task<Category?> GetAsync(int id) => await _context.Categories.IgnoreAutoIncludes().FirstOrDefaultAsync(x => x.Id == id);
 
     public async Task<Category> CreateAsync(Category category)
     {
