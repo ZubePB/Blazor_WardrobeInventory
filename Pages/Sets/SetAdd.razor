@@ -64,8 +64,8 @@
 
             <dt class="col-sm-2 mt-4"></dt>
             <dd class="col-sm-10 mt-4">
-                <button type="submit" value="Save" class="btn btn-primary">Save</button>
-                <button type="button" value="Cancel" @onclick="@Cancel">Cancel</button>
+                <button type="submit" value="Save" class="btn btn-primary me-2">Save</button>
+                <button type="button" value="Cancel" class="btn btn-warning text-light" @onclick="@Cancel">Cancel</button>
             </dd>
         </dl>
     </form>
@@ -80,19 +80,19 @@
     private string? LowerImg { get; set; }
     private string? ShoesImg { get; set; }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        HttpResponseMessage? rm = _client.GetAsync("api/cloth/GetByBodyPart/1").Result;
+        HttpResponseMessage? rm = await _client.GetAsync("api/cloth/GetByBodyPart/1");
         rm.EnsureSuccessStatusCode();
-        UpperClothes = rm.Content.ReadFromJsonAsync<List<Cloth>>().Result;
+        UpperClothes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
 
-        rm = _client.GetAsync("api/cloth/GetByBodyPart/2").Result;
+        rm = await _client.GetAsync("api/cloth/GetByBodyPart/2");
         rm.EnsureSuccessStatusCode();
-        LowerClothes = rm.Content.ReadFromJsonAsync<List<Cloth>>().Result;
+        LowerClothes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
 
-        rm = _client.GetAsync("api/cloth/GetByBodyPart/3").Result;
+        rm = await _client.GetAsync("api/cloth/GetByBodyPart/3");
         rm.EnsureSuccessStatusCode();
-        Shoes = rm.Content.ReadFromJsonAsync<List<Cloth>>().Result;
+        Shoes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
     }
 
     protected async Task LoadUpper(ChangeEventArgs e)

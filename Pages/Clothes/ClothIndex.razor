@@ -6,17 +6,25 @@
 
 <div>
     <div id="add-div" class="mb-3">
-        <a class="btn btn-info" href="/clothAdd">Add New Cloth</a>
+        <a class="btn btn-info text-light" href="/clothAdd">Add New Cloth</a>
     </div>
 
     @if (Clothes != null)
     {
-        <table class="table table-bordered table-dark table-striped-columns">
-            <thead class="bg-secondary">
+        <table class="table table-bordered table-dark table-striped-columns table-hover">
+            <thead class="table-secondary">
                 <tr>
-                    <th width="3%">#</th>
-                    <th>Name</th>
-                    <th>Category</th>
+                    <th width="3%">
+                        <span @onclick="@OrderById" style="color: @IdColor; cursor: pointer;">#</span>
+                    </th>
+                    <th class="bg-light">
+                        <span @onclick="@OrderByName" style="color: @NameColor; cursor: pointer;">Name</span>
+                        @if(Order == "name"){<span>°</span>}
+                    </th>
+                    <th>
+                        <span @onclick="@OrderByCategory" style="color: @CategoryColor; cursor: pointer;">Category</span>
+                        @if(Order == "category"){<span>°</span>}
+                    </th>
                     <th>Image</th>
                     <th></th>
                 </tr>
@@ -44,11 +52,58 @@
 
 @code{
     private List<Cloth>? Clothes = [];
+    private string? Order = "id";
+    private string? IdColor = "slategrey";
+    private string? NameColor = "black";
+    private string? CategoryColor = "black";
 
     protected override async Task OnInitializedAsync()
     {
         HttpResponseMessage? rm = await _client.GetAsync("/api/cloth");
         //rm.EnsureSuccessStatusCode();
         Clothes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+    }
+
+    protected void OrderByName()
+    {
+        if (Order == "name") Clothes!.Reverse();
+        else
+        {
+            Clothes = Clothes!.OrderBy(x => x.Name).ToList();
+            Order = "name";
+            ResetColors();
+            NameColor = "slategrey";
+        }
+    }
+
+    protected void OrderByCategory()
+    {
+        if (Order == "category") Clothes!.Reverse();
+        else
+        {
+            Clothes = Clothes!.OrderBy(x => x.Category!.Name).ToList();
+            Order = "category";
+            ResetColors();
+            CategoryColor = "slategrey";
+        }
+    }
+
+    protected void OrderById()
+    {
+        if (Order == "id") Clothes!.Reverse();
+        else
+        {
+            Clothes = Clothes!.OrderBy(x => x.Id).ToList();
+            Order = "id";
+            ResetColors();
+            IdColor = "slategrey";
+        }
+    }
+
+    private void ResetColors()
+    {
+        IdColor = "black";
+        NameColor = "black";
+        CategoryColor = "black";
     }
 }

@@ -30,15 +30,19 @@
                 </select>
             </dd>
             <dt class="col-sm-2 mb-2 pt-3">Image:</dt>
-            <dd class="col-sm-10 d-inline mb-2">
-                <InputFile type="file" OnChange="LoadFile" class="me-3" accept=".jpg,.png"></InputFile> |
-                <label for="@Cloth.Img" class="ms-3">Current image:</label>
-                <img src="@Cloth.Img" class="index-img" />
+            <dd class="col-sm-10 d-inline mb-4">
+                <div class="d-inline">
+                    <InputFile type="file" OnChange="LoadFile" class="" accept=".jpg,.png"></InputFile>
+                    <img src="@UploadedImg" class="index-img me-3" />
+                |
+                    <label for="@Cloth.Img" class="ms-3 me-2">Current image:</label>
+                    <img src="@Cloth.Img" class="index-img" />
+                </div>
             </dd>
             <dt class="col-sm-2"></dt>
             <dd class="col-sm-10">
-                <button type="submit" class="btn btn-primary" value="Save">Save</button>
-                <button type="button" class="btn btn-warning" value="Cancel" @onclick="@Cancel">Cancel</button>
+                <button type="submit" class="btn btn-primary me-2" value="Save">Save</button>
+                <button type="button" class="btn btn-warning text-light" value="Cancel" @onclick="@Cancel">Cancel</button>
             </dd>
         </dl>
     </form>
