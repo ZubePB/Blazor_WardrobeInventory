@@ -1,4 +1,3 @@
-using WardrobeInventory.Data;
 using WardrobeInventory.Database;
 using WardrobeInventory.Models;
 using WardrobeInventory.Repositories;
@@ -9,7 +8,6 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
-builder.Services.AddSingleton<WeatherForecastService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

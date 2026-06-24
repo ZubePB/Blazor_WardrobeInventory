@@ -34,7 +34,7 @@ public class Dataseed : IDisposable
     public List<Cloth> GetClothes()
     {
         List<Cloth> clothes = [];
-        string folderPath = "/img/test";//$"{Directory.GetParent(Directory.GetCurrentDirectory())!.FullName}/WardrobeInventory.Shared/ClothData/test";
+        string folderPath = "/img/test";
         string filePath;
 
         for (int i = 1; i < 11; i++)

@@ -5,9 +5,9 @@ namespace WardrobeInventory.Services;
 
 public class ClothService : IService<Cloth>
 {
-    private readonly IRepository<Cloth> _repository;
+    private readonly ClothRepository _repository;
 
-    public ClothService(IRepository<Cloth> repository) => _repository = repository;
+    public ClothService(IRepository<Cloth> repository) => _repository = (ClothRepository)repository;
 
     public async Task<List<Cloth>?> GetAllAsync() => await _repository.GetAllAsync();
 
@@ -34,4 +34,6 @@ public class ClothService : IService<Cloth>
         await _repository.DeleteAsync(id);
         return true;
     }
+
+    public async Task<Cloth?> GetWithSets(int id) => await _repository.GetWithSets(id);
 }

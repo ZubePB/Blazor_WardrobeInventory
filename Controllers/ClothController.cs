@@ -10,9 +10,9 @@ namespace WardrobeInventory.Controllers;
 
 public class ClothController : Controller
 {
-    private readonly IService<Cloth> _service;
+    private readonly ClothService _service;
 
-    public ClothController(IService<Cloth> service) => _service = service;
+    public ClothController(IService<Cloth> service) => _service = (ClothService)service;
 
     public async Task<List<Cloth>?> GetAll() => await _service.GetAllAsync();
 
@@ -44,5 +44,7 @@ public class ClothController : Controller
         if(clothes != null) clothes = clothes.Where(x => x.Category!.BodyPartId == id).ToList();
         return clothes;
     }
+
+    public async Task<Cloth?> GetWithSets(int id) => await _service.GetWithSets(id);
 }
 

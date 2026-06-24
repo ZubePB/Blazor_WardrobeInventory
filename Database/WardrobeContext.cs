@@ -16,6 +16,7 @@ public class WardrobeContext : DbContext
 
     public WardrobeContext(DbContextOptions<WardrobeContext> options) : base(options)
     {
+        // Comment/Uncomment to reset data in the database
         //try { Database.EnsureDeleted(); } catch { }
         Database.EnsureCreated();
     }
@@ -41,7 +42,6 @@ public class WardrobeContext : DbContext
         modelBuilder.Entity<Set>().HasOne(x => x.Shoes).WithMany().HasConstraintName("set_cloth_shoes_fk").HasForeignKey(x => x.ShoesId);
 
         modelBuilder.Entity<Cloth>().Ignore(x => x.Sets);
-        //modelBuilder.Entity<Cloth>().Ignore(x => x.Category);
         modelBuilder.Entity<Category>().Ignore(x => x.Clothes);
 
         using (Dataseed ds = new())

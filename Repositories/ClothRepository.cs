@@ -42,4 +42,21 @@ public class ClothRepository : IRepository<Cloth>
     }
 
     public async Task<bool> CategoryExists(int id) => await _context.Categories.AnyAsync(x => x.Id == id);
+
+    public async Task<Cloth?> GetWithSets(int id)
+    {
+        Cloth? cloth = await GetAsync(id);
+        if (cloth != null)
+        {
+            cloth.Sets = await _context.Sets.Where(x => x.UpperClothId == cloth.Id || x.LowerClothId == cloth.Id || x.ShoesId == cloth.Id).ToListAsync();
+            foreach (Set set in cloth.Sets)
+            {
+                set.UpperCloth = null;
+                set.LowerCloth = null;
+                set.Shoes = null;
+            }
+            ;
+        }
+        return cloth;
+    }
 }
