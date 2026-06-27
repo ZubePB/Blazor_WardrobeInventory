@@ -114,3 +114,22 @@ a, .btn-link {
                 .navbar-brand:hover svg {
                     color: #7788dd !important;
                 }
+
+.blaz-bs-pages .page-link {
+    color: #0dcaf0 !important;
+    background: rgba(0,0,0,0.4) !important;
+}
+    .blaz-bs-pages .page-link:hover{
+        filter: invert();
+    }
+
+    .blaz-bs-pages .active .page-link {
+        color: #dd77dd !important;
+        background: rgba(255,255,255,0.4) !important;
+        pointer-events: none;
+        border: 1px solid white;
+    }
+
+.btn-info{
+    color: white !important;
+}
