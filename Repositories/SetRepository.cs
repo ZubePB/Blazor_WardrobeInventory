@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
-using System.Runtime.InteropServices;
 using WardrobeInventory.Database;
 using WardrobeInventory.Models;
 
@@ -35,7 +34,7 @@ public class SetRepository : IRepository<Set>
     public async Task DeleteAsync(int id)
     {
         Set? set = await GetAsync(id);
-        if(set != null)
+        if (set != null)
         {
             _context.Sets.Remove(set);
             await _context.SaveChangesAsync();

@@ -1,6 +1,4 @@
-﻿using WardrobeInventory.Models;
-
-namespace WardrobeInventory.Services;
+﻿namespace WardrobeInventory.Services;
 
 public interface IService<T>
 {

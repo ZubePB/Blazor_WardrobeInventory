@@ -31,6 +31,7 @@
                         <th width="17%"></th>
                     </tr>
                 </thead>
+
                 <tbody>
                     @foreach(Set s in Sets)
                     {
@@ -39,7 +40,8 @@
                             <td class="bg-dark text-light">@s.Name</td>
                             <td class="bg-dark text-light">
                                 <img src="@s.UpperCloth!.Img" class="index-img" />
-                            </td><td class="bg-dark text-light">
+                            </td>
+                            <td class="bg-dark text-light">
                                 <img src="@s.LowerCloth!.Img" class="index-img" />
                             </td>
                             <td class="bg-dark text-light">

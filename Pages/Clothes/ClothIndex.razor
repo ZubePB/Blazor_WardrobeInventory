@@ -8,20 +8,21 @@
 <div>
     <div id="add-div d-flex space-between" class="mb-3">
         <a class="btn btn-info text-light" href="/clothAdd">Add New Cloth</a>
+
         <div class="mt-3 mb-3">
             <form @oninput="@SetCategory">
-            <select @bind="@CatId" @oninput="@SetCategory">
-                <option value="0" selected>Categories</option>
-                @foreach (Category c in Categories!)
-                {
-                    <option value="@c.Id">@c.Name</option>
-                }
+                <select @bind="@CatId" @oninput="@SetCategory">
+                    <option value="0" selected>Categories</option>
+                    @foreach (Category c in Categories!)
+                    {
+                        <option value="@c.Id">@c.Name</option>
+                    }
                 </select>
             </form>
         </div>
     </div>
 
-    
+
 
     @if (DisplayedClothes != null)
     {
@@ -71,15 +72,15 @@
         @if (AllClothes!.Count > 20)
         {
             <div class="blaz-bs-pages">
-            <Pagination ActivePageNumber="@CurrentPage"
-            TotalPages="@MaxPage"
-            DisplayPages="5"
-            FirstLinkIcon="IconName.ChevronDoubleLeft"
-            PreviousLinkIcon="IconName.ChevronLeft"
-            NextLinkIcon="IconName.ChevronRight"
-            LastLinkIcon="IconName.ChevronDoubleRight"
-            PageChanged="SetPage"
-            Alignment="Alignment.Center" />
+                <Pagination ActivePageNumber="@CurrentPage"
+                            TotalPages="@MaxPage"
+                            DisplayPages="5"
+                            FirstLinkIcon="IconName.ChevronDoubleLeft"
+                            PreviousLinkIcon="IconName.ChevronLeft"
+                            NextLinkIcon="IconName.ChevronRight"
+                            LastLinkIcon="IconName.ChevronDoubleRight"
+                            PageChanged="SetPage"
+                            Alignment="Alignment.Center" />
             </div>
         }
     }
@@ -181,7 +182,7 @@
     }
 
     private async Task SetCategory() => await SetPage(1);
-    
+
 
     private void ResetColors()
     {
