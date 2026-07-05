@@ -101,8 +101,8 @@
     protected override async Task OnInitializedAsync()
     {
         HttpResponseMessage? rm = await _client.GetAsync("/api/cloth");
-        //rm.EnsureSuccessStatusCode();
         AllClothes = await rm.Content.ReadFromJsonAsync<List<Cloth>>();
+
         if (AllClothes != null)
         {
             rm = await _client.GetAsync("/api/category");
